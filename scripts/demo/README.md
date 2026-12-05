@@ -49,10 +49,10 @@ Docker the container's root already is your user). Its dependencies are installe
 
 ## Real vs stand-in
 
-The scenes are the real Paseo app and the real plugin: the card, Run with Paseo agent, the
-confirmation, the background start, step progress and the per-step thumbnails, forwarding the
+The scenes are the real Paseo app and the real plugin: the card, Run with Paseo agent (one press, no
+confirmation), the background start, step progress and the per-step thumbnails, forwarding the
 browser agent's question to the chat, delivering the chat's answer, the owner's question and
-permission answered on the card (Send answer, Confirm allow), reporting back, and the settings
+permission answered on the card (Send answer, Allow), reporting back, and the settings
 screen.
 
 The agent outputs are stand-ins. `stand-in-model/` is a demo-only provider plugin (`claude-demo`,

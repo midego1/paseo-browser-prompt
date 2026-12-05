@@ -1265,7 +1265,7 @@ test("the card checks Docker before a Server browser run and starts it only with
   assert.match(card, /if \(status\.state !== "ready"\) reason =/);
   assert.match(card, /prepareServerRun\(\{ sourceAgentId: agentId, cardId \}\)/);
   assert.match(card, /extraLabels = serverRunLabels\(prepared\.ticket\)/);
-  assert.match(card, /in a browser on the Paseo server\? It is not signed in to your accounts\./);
+  assert.match(card, /" with the server browser"/);
   assert.doesNotMatch(card, /runMenuItems\([^)]*mobile/, "the menu does not depend on the platform: shown on phones too");
   const run = readFileSync(new URL("../client/agent-run.ts", import.meta.url), "utf8");
   assert.match(run, /labels: \{ \.\.\.input\.extraLabels, \.\.\.runLabels\(input\.sourceAgentId, input\.cardId\) \}/, "the run labels always win");

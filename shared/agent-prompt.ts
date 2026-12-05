@@ -11,8 +11,6 @@ export const DEFAULT_AGENT_SETTINGS = {
    * Plan stay selectable; bypass and accept-edits modes are refused.
    */
   agentMode: "auto",
-  /** Ask "Start a Paseo agent to do these steps in your browser?" before launching. */
-  confirmAgentLaunch: true,
   /** Open the new agent's view after starting it; off = it runs in the background. */
   openAgentOnStart: false,
   /** Let the run ask the chat that showed the card about the task (never secrets or approvals). */
@@ -154,6 +152,11 @@ export function describeLaunch(config: ResolvedAgentConfig, browser: BrowserAgen
     approval = `${runs}, starting in ${mode === "default" ? "Always Ask" : `"${mode}"`} mode: it asks you before every new tool.`;
   }
   return `${where} ${approval} ${modeDrift(providerOf(config.provider))} It is told to ask you, as a question, before secrets or anything destructive.`;
+}
+
+/** Short "provider/model, Auto mode" line for the start notice: Run starts at once, so this names the run. */
+export function launchSummary(config: ResolvedAgentConfig): string {
+  return `${config.provider}, ${modeName(providerOf(config.provider), config.modeId.trim())} mode`;
 }
 
 /** A mode's name as the provider's mode picker shows it (Claude's), else the quoted mode id. */

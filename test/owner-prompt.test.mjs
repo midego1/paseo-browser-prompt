@@ -236,10 +236,10 @@ test("browser_keypress: a key name or chord is shown; typed characters are maske
   assert.equal(press.canAllow, true, "masking does not withhold Allow");
 });
 
-test("Allow on a permission needs a second tap; Deny does not", () => {
+test("Allow and Deny answer with one tap; no Confirm allow step", () => {
   const ui = readFileSync(new URL("../client/owner-prompt.tsx", import.meta.url), "utf8");
-  assert.match(ui, /action\.behavior === "allow" \? setConfirming\(action\) : onAnswer\(permissionResponse\(action\)\)/);
-  assert.match(ui, /label=\{`Confirm allow: \$\{confirming\.label\}`\}/);
+  assert.match(ui, /onPress=\{\(\) => onAnswer\(permissionResponse\(action\)\)\}/);
+  assert.doesNotMatch(ui, /Confirm allow|setConfirming/);
 });
 test("no usable detail: only Deny (and Open run), never Allow", () => {
   const [bare] = ownerPrompts([claude("mcp__paseo__browser_snapshot", { browserId: "b1" }, { actions: [{ id: "allow", label: "Allow", behavior: "allow" }] })]);
@@ -596,7 +596,6 @@ test("Allow waits until every masked typed text is revealed", () => {
   assert.equal(allowReady(deny, []), false, "no Allow on the card");
   const ui = readFileSync(new URL("../client/owner-prompt.tsx", import.meta.url), "utf8");
   assert.match(ui, /disabled=\{busy \|\| \(action\.behavior === "allow" && !ready\)\}/, "Allow buttons wait");
-  assert.match(ui, /label=\{`Confirm allow: \$\{confirming\.label\}`\}\s*primary\s*disabled=\{busy \|\| !ready\}/, "Confirm allow waits");
   assert.match(ui, /Show the typed text before allowing it\./);
 });
 

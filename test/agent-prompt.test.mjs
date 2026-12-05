@@ -75,13 +75,12 @@ test("agent title", () => {
   assert.ok(long.endsWith("…"));
 });
 
-test("settings defaults: Anthropic Claude Sonnet 5.5, thinking high, Auto mode, confirm on", () => {
+test("settings defaults: Anthropic Claude Sonnet 5.5, thinking high, Auto mode", () => {
   assert.deepEqual({ ...DEFAULT_AGENT_SETTINGS }, {
     agentProvider: "claude",
     agentModel: "claude-sonnet-5-5",
     agentThinking: "high",
     agentMode: "auto",
-    confirmAgentLaunch: true,
     openAgentOnStart: false,
     talkToChat: true,
     maxChatQuestions: 10,

@@ -4,7 +4,7 @@ import { Icon, Modal, useToast } from "@getpaseo/plugin/client/react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import { z } from "zod";
-import { agentTitle, CHROME_RUN_MARKER, chromeAvailable, DEFAULT_AGENT_SETTINGS, opensAgentOnStart, runBrowserOf, describeLaunch, type BrowserAgent } from "../shared/agent-prompt";
+import { agentTitle, CHROME_RUN_MARKER, chromeAvailable, DEFAULT_AGENT_SETTINGS, launchSummary, opensAgentOnStart, runBrowserOf, type BrowserAgent } from "../shared/agent-prompt";
 import { SERVER_BROWSER_STATE_MESSAGES, SERVER_RUN_MARKER, serverRunLabels } from "../shared/server-browser";
 import { prepareServerBrowserRun, serverBrowserStatus } from "../shared/server-browser-rpc";
 import { SIGNED_IN_RUN_MARKER, SIGNED_IN_STATE_MESSAGES, signedInRunLabels } from "../shared/signed-in";
@@ -299,7 +299,6 @@ export function BrowserPromptCard({
   const [stoppedRun, setStoppedRun] = useState<string | null>(null);
   // The run this card started in this session: before its first turn an idle snapshot means "starting".
   const [startedHere, setStartedHere] = useState<string | null>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const paseo = usePaseo();
   const sourceWorkspaceId = useAgent(agentId, (agent) => agent.workspaceId);
   const updates = useUpdateOnUse();
@@ -404,14 +403,7 @@ export function BrowserPromptCard({
   const runState = active && (permissionPending || owner.pending > 0) ? "needs-input" : observedState;
   // An idle run whose latest turn is a question waits for the chat; it is not done yet.
   const shownState = asking && runState === "done" ? "asking" : runState;
-  const confirmLaunch =
-    settings.status === "ready" ? settings.values.confirmAgentLaunch : DEFAULT_AGENT_SETTINGS.confirmAgentLaunch;
-  // The launch the confirmation describes (browser, provider and mode): resolved once, then started
-  // with exactly that config.
-  const [pendingLaunch, setPendingLaunch] = useState<ResolvedLaunch | null>(null);
-  const launchError = pendingLaunch && "error" in pendingLaunch ? pendingLaunch.error : null;
-  const pendingBrowser: BrowserAgent = pendingLaunch?.browser ?? "paseo";
-  // The modal describes the next run; a started run's hint names the browser it was started in.
+  // A started run's hint names the browser it was started in.
   const [startedBrowser, setStartedBrowser] = useState<{ agentId: string; browser: BrowserAgent } | null>(null);
   const runBrowser: BrowserAgent =
     runBrowserOf(settings.status === "ready" ? settings.values.runs : [], runAgentId) ??
@@ -550,7 +542,6 @@ export function BrowserPromptCard({
   }
 
   async function launchAgent(launch: ResolvedLaunch | null) {
-    setConfirmOpen(false);
     if (!launch || "error" in launch) return;
     const browser = launch.browser;
     if (busy) return;
@@ -613,7 +604,7 @@ export function BrowserPromptCard({
       // Background by default: the card shows the run's status and its Open link.
       const open = opensAgentOnStart(values);
       const withBrowser = browser === "server" ? " with the server browser" : browser === "signed-in" ? " with your signed-in server browser" : "";
-      toast.show(`Paseo agent started${where}${withBrowser}.`, { variant: "success", durationMs: 3000 });
+      toast.show(`Paseo agent started${where}${withBrowser} (${launchSummary(launch.config)}).`, { variant: "success", durationMs: 4000 });
       if (open) openRunScreen(started.agentId, agentTitle(title, displayTitle), true);
     } catch (error) {
       const message = `Could not start a Paseo agent: ${error instanceof Error ? error.message : String(error)}`;
@@ -676,9 +667,8 @@ export function BrowserPromptCard({
       if (seq === pressSeq.current) setResolving(false);
     }
     if (seq !== pressSeq.current) return;
-    setPendingLaunch(launch);
-    if (confirmLaunch) setConfirmOpen(true);
-    else if ("error" in launch) toast.error(`Could not start a Paseo agent: ${launch.error}`);
+    // Run means run: one press starts the agent, no confirmation step.
+    if ("error" in launch) toast.error(`Could not start a Paseo agent: ${launch.error}`);
     else void launchAgent(launch);
   }
 
@@ -1118,42 +1108,6 @@ export function BrowserPromptCard({
             </View>
             <Text style={[styles.ghostText, { flex: 1 }]}>Change the default…</Text>
           </Pressable>
-        </Modal.Content>
-      </Modal>
-      <Modal
-        title="Run with Paseo agent"
-        icon={<Icon name="Bot" size={18} color={theme.colors.foreground} />}
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-      >
-        <Modal.Content>
-          <Text style={styles.modalText}>
-            {pendingBrowser === "server"
-              ? "Start a Paseo agent to do these steps in a browser on the Paseo server? It is not signed in to your accounts."
-              : pendingBrowser === "signed-in"
-                ? "Start a Paseo agent to do these steps in your signed-in browser on the Paseo server? It works with the sites you logged in to there."
-                : "Start a Paseo agent to do these steps in your browser?"}
-          </Text>
-          {active ? <Text style={[styles.hint, { color: theme.colors.statusWarning }]}>A run of these steps is still going. This starts a second one.</Text> : null}
-          {launchError ? (
-            <Text style={[styles.hint, { color: theme.colors.statusDanger }]}>{launchError}</Text>
-          ) : pendingLaunch && "config" in pendingLaunch ? (
-            <Text style={styles.hint}>{describeLaunch(pendingLaunch.config, pendingLaunch.browser)}</Text>
-          ) : null}
-          {layout.compact || pendingBrowser === "server" || pendingBrowser === "signed-in" ? <Text style={styles.hint}>{HINTS[pendingBrowser]}</Text> : null}
-          <View style={styles.modalActions}>
-            <Btn kind="secondary" styles={styles} label="Cancel" a11y="Cancel" onPress={() => setConfirmOpen(false)} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Start the Paseo agent"
-              disabled={!!launchError}
-              onPress={() => void launchAgent(pendingLaunch)}
-              style={[styles.primary, launchError ? { opacity: 0.5 } : null]}
-            >
-              <Icon name="Bot" size={14} color={theme.colors.accentForeground} />
-              <Text style={styles.primaryText}>Start agent</Text>
-            </Pressable>
-          </View>
         </Modal.Content>
       </Modal>
     </View>

@@ -57,8 +57,6 @@ export const preferences = defineSettings({
      * `claude-chrome` when the daemon has that provider, else the Provider setting.
      */
     chromeProvider: z.string().default(DEFAULT_AGENT_SETTINGS.chromeProvider),
-    /** Ask before starting the agent. */
-    confirmAgentLaunch: z.boolean().default(DEFAULT_AGENT_SETTINGS.confirmAgentLaunch),
     /** Open the new agent's view after starting it; off (default) = it runs in the background. */
     openAgentOnStart: z.boolean().default(DEFAULT_AGENT_SETTINGS.openAgentOnStart),
     /**
