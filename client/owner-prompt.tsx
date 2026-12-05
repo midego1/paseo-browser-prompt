@@ -14,7 +14,6 @@ import {
   selectOption,
   sendCheckedAnswer,
   type Selections,
-  type PromptAction,
   type SummaryLine,
   verifiedRun,
 } from "../shared/owner-prompt";
@@ -319,15 +318,12 @@ function PermissionPrompt({
   onAnswer: (response: PermissionResponse) => void;
   onOpen: () => void;
 }) {
-  // Allowing takes a second, explicit tap; denying does not.
-  const [confirming, setConfirming] = useState<PromptAction | null>(null);
   // Indexes of the masked lines the owner revealed. Allow waits until all of them are shown; a
   // changed prompt starts over.
   const [revealed, setRevealed] = useState<number[]>([]);
   const signature = JSON.stringify(prompt);
   useEffect(() => {
     setRevealed([]);
-    setConfirming(null);
   }, [signature]);
   const ready = allowReady(prompt, revealed);
   const masked = prompt.summary.some((line) => line.masked);
@@ -347,7 +343,6 @@ function PermissionPrompt({
           revealed={revealed.includes(index)}
           setRevealed={(show) => {
             setRevealed((current) => (show ? [...current.filter((item) => item !== index), index] : current.filter((item) => item !== index)));
-            if (!show) setConfirming(null);
           }}
         />
       ))}
@@ -360,33 +355,17 @@ function PermissionPrompt({
         <Text style={{ color: theme.colors.foregroundMuted, fontSize: 12 }}>Show the typed text before allowing it.</Text>
       ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {confirming ? (
-          <>
-            <Button
-              label={`Confirm allow: ${confirming.label}`}
-              primary
-              disabled={busy || !ready}
-              theme={theme}
-              onPress={() => {
-                const action = confirming;
-                setConfirming(null);
-                onAnswer(permissionResponse(action));
-              }}
-            />
-            <Button label="Cancel" disabled={busy} theme={theme} onPress={() => setConfirming(null)} />
-          </>
-        ) : (
-          prompt.actions.map((action) => (
-            <Button
-              key={`${action.id ?? action.behavior}:${action.label}`}
-              label={action.label}
-              primary={action.behavior === "allow"}
-              disabled={busy || (action.behavior === "allow" && !ready)}
-              theme={theme}
-              onPress={() => (action.behavior === "allow" ? setConfirming(action) : onAnswer(permissionResponse(action)))}
-            />
-          ))
-        )}
+        {/* One tap answers: Allow allows, Deny denies. No second confirmation step. */}
+        {prompt.actions.map((action) => (
+          <Button
+            key={`${action.id ?? action.behavior}:${action.label}`}
+            label={action.label}
+            primary={action.behavior === "allow"}
+            disabled={busy || (action.behavior === "allow" && !ready)}
+            theme={theme}
+            onPress={() => onAnswer(permissionResponse(action))}
+          />
+        ))}
         <Button label="Open run" theme={theme} onPress={onOpen} />
       </View>
     </View>

@@ -148,12 +148,6 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
             disabled={cardPrefs.status !== "ready"}
             onValueChange={(next) => saveChoices({ runWay: next })}
           />
-          <SettingsSwitch
-            label="Confirm before running"
-            hint="Ask once before the agent starts, naming its browser, provider and mode."
-            value={values.confirmAgentLaunch}
-            onValueChange={(confirmAgentLaunch) => void settings.save({ ...values, confirmAgentLaunch }, revision)}
-          />
           <SettingsSelect
             label="Report back to chat"
             hint="When the agent finishes or fails, tell the chat that showed the card. Auto forwards the report only to chats in an ask-first mode and sends a status-only notice otherwise. Always forwards it to any chat, including ones that act without approval; the report can contain text from web pages."

@@ -557,8 +557,8 @@ update to 0.25.0:
   shown only after the run's own snapshot confirms it is this card's run, a question is sent only
   after you select and press Send, and a permission offers Allow only when the card shows everything
   it would allow: every input field in full and exactly as sent (nothing cut, no characters removed
-  or normalized, no unknown fields such as `dangerouslyDisableSandbox`), and Allow needs a second
-  "Confirm allow" tap. Otherwise only Deny. Values typed into a page are masked until you tap Show.
+  or normalized, no unknown fields such as `dangerouslyDisableSandbox`); one tap on Allow allows it.
+  Otherwise only Deny. Values typed into a page are masked until you tap Show.
   The question text, options and details come from the agent and can echo a page; read them before
   you click.
 - A block repeated later in a chat shares the first's done mark and run. A copy cannot start a

@@ -60,7 +60,6 @@ try {
   await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4);
   await page.screenshot({ path: `${OUT}/run-once.png`, clip: { x: left, y: top, width: right - left, height: bottom - top } });
   await menuItem.click();
-  await page.getByRole("button", { name: "Start the Paseo agent" }).click();
 
   // 3. The browser agent asks the chat; the card waits for the chat's answer.
   const question = page.getByText(/asks this chat a question/).first();
@@ -88,11 +87,9 @@ try {
   await still("needs-you-question", [card()]);
   await page.getByText("Send answer").first().click();
   await page.getByText("Browser navigate").first().waitFor();
-  await page.getByText("Allow", { exact: true }).first().click();
-  await page.getByText(/^Confirm allow/).first().waitFor();
   await pause(500);
   await still("needs-you-permission", [card()]);
-  await page.getByText(/^Confirm allow/).first().click();
+  await page.getByText("Allow", { exact: true }).first().click();
 
   // 5. Done, and the report back in the chat.
   const doneLabel = card().getByText("Done", { exact: true });

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.25.1 (unreleased)
+
+Run means run, Allow means allow.
+
+- Run (and Run once in…) starts the agent with one press. The "Run with Paseo agent" confirmation
+  and its setting, Confirm before running, are gone; a stored value is ignored. The start notice
+  names the provider and mode, for example "claude/claude-sonnet-5-5, Auto mode".
+- Allow on a permission in the card answers with one tap; the Confirm allow step is gone. Allow
+  still waits until masked typed text is shown, and is still offered only when the card can show
+  everything the permission would allow.
+- The other two-step confirmations stay: Stop, and the image download in the settings.
+
 ## 0.25.0 (unreleased)
 
 Bitwarden is removed from the signed-in Server browser. The signed-in browser itself (neko, Log in

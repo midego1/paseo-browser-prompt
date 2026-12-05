@@ -91,10 +91,8 @@ try {
   await pointTo(page.getByRole("button", { name: "Run once in another browser" }), { click: true });
   await caption("Run in your default browser, or pick another for one run");
   await pause(1500);
+  // One press starts the run; there is no confirmation step.
   await pointTo(page.getByRole("menuitem", { name: /Run .* in the Paseo browser/ }), { click: true });
-  await page.getByRole("button", { name: "Start the Paseo agent" }).waitFor();
-  await pause(1300);
-  await pointTo(page.getByRole("button", { name: "Start the Paseo agent" }), { click: true });
   await page.getByText(/Step 1 of 4/).waitFor();
   await page.mouse.move(1150, 600, { steps: 20 });
 
@@ -152,14 +150,8 @@ try {
   await pause(1200);
   const allow = page.getByText("Allow", { exact: true }).first();
   await pointTo(allow);
+  // One tap allows; there is no Confirm allow step.
   await allow.click();
-  const confirm = page.getByText(/^Confirm allow/).first();
-  await confirm.waitFor();
-  // The box changed height, and the chat may have followed its bottom: back to the card.
-  await smoothScroll(statusLine(), "start");
-  await pause(900);
-  await pointTo(confirm);
-  await confirm.click();
   await pinCard(false);
 
   film.mark("report");

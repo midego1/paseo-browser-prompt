@@ -12,6 +12,7 @@ import {
   CHROME_SAFETY_PREAMBLE,
   chromeAvailable,
   describeLaunch,
+  launchSummary,
   resolveLaunchWith,
   DEFAULT_CHROME_PROVIDER,
   pickChromeProvider,
@@ -181,10 +182,10 @@ test("the card offers every way to run, per card: Run, Run once in…, Send to C
   assert.match(card, /startInClaudeDesktop\(title, text, \(prompt\) => stash\(\{ prompt, target: "claude" \}\)\)/);
   assert.match(card, /onRun=\{\(\) => void onRunPress\(runWay\)\}/);
   assert.match(card, /runMenuItems\(runWay, showChrome\)/, "Claude in Chrome only when the launch would work");
-  assert.match(card, /launchAgent\(pendingLaunch\)/);
+  assert.match(card, /else void launchAgent\(launch\);/, "Run starts at once");
+  assert.doesNotMatch(card, /confirmOpen|title="Run with Paseo agent"|Start the Paseo agent/, "no launch confirmation");
   assert.match(card, /resolveLaunch\(paseo, [^)]*, browser\)/, "the press decides the browser, not a setting");
   assert.match(card, /\{shape\.showSendClaude \? \(/, "no Claude button without a Claude app (phones)");
-  assert.match(card, /\{active \? <Text/, "the confirmation warns about a run still going");
   assert.match(card, /copyPrompt\(title, text\)/, "Copy steps copies the prompt");
   for (const demo of ["capture", "stills"]) {
     const script = readFileSync(new URL(`../scripts/demo/${demo}.mjs`, import.meta.url), "utf8");
@@ -218,7 +219,7 @@ test("Stop is wired to the guarded archive, only after a second press, and recor
   assert.match(panel, /\{watchStop\(\)\}/, "in the needs-you panel too");
 });
 
-test("the confirmation describes the exact provider and mode the run starts with", () => {
+test("the launch description and the start notice name the exact provider and mode the run starts with", () => {
   const omp = { ...DEFAULT_AGENT_SETTINGS, agentProvider: "omp", agentModel: "m", agentMode: "ask" };
   // The registry review's case: Oh My Pi in ask mode, with a Claude provider for Chrome.
   const chrome = resolveAgentConfig({ ...omp, browserAgent: "chrome", chromeProvider: "claude-chrome" });
@@ -231,7 +232,8 @@ test("the confirmation describes the exact provider and mode the run starts with
   assert.match(describeLaunch(resolveAgentConfig(DEFAULT_AGENT_SETTINGS), "paseo"), /claude\/claude-sonnet-5-5, starting in Auto mode: a model classifier, not you, reviews/);
   const card = readFileSync(new URL("../client/card.tsx", import.meta.url), "utf8");
   const run = readFileSync(new URL("../client/agent-run.ts", import.meta.url), "utf8");
-  assert.match(card, /describeLaunch\(pendingLaunch\.config, pendingLaunch\.browser\)/, "the text comes from the resolved launch");
+  assert.match(card, /launchSummary\(launch\.config\)/, "the notice comes from the resolved launch");
+  assert.equal(launchSummary(resolveAgentConfig(DEFAULT_AGENT_SETTINGS)), "claude/claude-sonnet-5-5, Auto mode");
   assert.match(card, /settings: values,\s*launch,/, "the start uses that same launch");
   assert.match(run, /resolveLaunchWith\(\(\) => paseo\.providers\.listAvailable\(\), settings, browser\)/, "includes the automatic Chrome provider");
 });

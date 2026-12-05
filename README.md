@@ -73,8 +73,8 @@ screenshots (real example.com and iana.org pages) are demo stand-ins; see
 Browser prompts.
 
 **1. The card.** Every `browser-prompt` block in an agent's reply becomes a card with Run, Send to
-ChatGPT and Send to Claude (see the table above). Run and the Run once in… rows ask first when
-**Confirm before running** is on.
+ChatGPT and Send to Claude (see the table above). Run and the Run once in… rows start the agent at
+once, with no confirmation; the start notice names the provider and mode.
 
 ![The card: the steps, the Run split button naming its browser (Paseo browser) with its chevron, Send to ChatGPT, Send to Claude, and a quiet row with Copy steps and Mark done](docs/screenshots/card.png)
 
@@ -107,12 +107,12 @@ the chat per run**). Secrets and risky approvals are never asked of the chat.
 **4. The agent needs you.** A question for you or a permission request appears in an amber panel on
 the card, with **Take over the browser** at the top for a signed-in run. Tap an
 option and press **Send answer**. A permission shows exactly what it would allow (typed text masked
-until you tap Show) and needs **Confirm allow**; when the card cannot show all of it, it offers only
+until you tap Show); one tap on Allow allows it; when the card cannot show all of it, it offers only
 Deny and Open run. **Permission mode** decides how often the agent asks.
 
 ![The agent needs you: a question with its options, one selected, and Send answer](docs/screenshots/needs-you-question.png)
 
-![A permission request: Browser navigate with its URL, and Confirm allow](docs/screenshots/needs-you-permission.png)
+![A permission request: Browser navigate with its URL, and Allow](docs/screenshots/needs-you-permission.png)
 
 **5. Done, and the report.** The card folds to "Done" with Run again (Show steps opens it), and the chat gets the run's report as untrusted
 data (**Report back to chat**: Auto sends the full report to a chat in an ask-first mode and a
@@ -130,7 +130,7 @@ steps are done, later copies collapse to "Already done · Show", and Show opens 
 
 **7. Settings.** Each behavior above is a setting (see [Settings](#settings) for the full list).
 
-![Settings: Run (which browser the Run button uses, Confirm before running, Report back to chat) and Send to (ChatGPT, Claude)](docs/screenshots/settings-run.png)
+![Settings: Run (which browser the Run button uses, Report back to chat) and Send to (ChatGPT, Claude)](docs/screenshots/settings-run.png)
 
 Everything else is under **Advanced**:
 
@@ -183,7 +183,6 @@ so an older plugin version ignores them; until you choose, your usual way from b
 | Setting | Default | What it does |
 | --- | --- | --- |
 | The Run button uses | Paseo browser | The browser Run starts the agent in: Server browser · signed in, Server browser · clean, Paseo browser, or Claude in Chrome tab (only with a Claude provider, under Provider or Claude in Chrome provider; without one, Run uses the Paseo browser). Until you choose, a browser you had as your usual way to start before 0.24 stays the default; any other usual way means the Paseo browser. The signed-in browser, with your logins, is never a default you did not choose. Once you choose here (or under Send to), the choice no longer follows the old usual way. Run once in… on the card offers the others for one run without changing this. |
-| Confirm before running | on | Asks before starting the agent, naming its browser, provider and mode; says when it will run in Auto mode. |
 | Report back to chat | Auto | Auto, Always send the full report, or Off (see below). |
 
 **Send to**
@@ -697,7 +696,7 @@ warning-bordered box:
   timeout, scroll and a shell's working directory (`cwd`, as Directory); for ExitPlanMode the plan text (up to 6,000, scrollable), the
   prompts it asks to allow (`allowedPrompts`, one "Also allows" line each) and the plan's actions
   in full (`planDetails`). Values typed into a page (browser_fill, browser_type) are masked as
-  "•••• (N chars)" until the owner taps Show; Allow and **Confirm allow** stay disabled until every
+  "•••• (N chars)" until the owner taps Show; Allow stays disabled until every
   masked line is shown. A question the card cannot show exactly (more than 4 questions or 8
   options, a dropped option, or text cut or altered for display) offers only **Open run**; otherwise
   the answer carries the option labels exactly as the agent sent them.
@@ -720,7 +719,7 @@ warning-bordered box:
   example a long "Always allow Bash(…)" rule) is not offered. With no such Allow left the card
   offers only Deny and **Open run**, and says so.
 - The owner answers with clicks: a tap on an option only selects it and **Send answer** sends it;
-  Allow on a permission asks for **Confirm allow** first; Deny is immediate. The answer goes to the run with the SDK's
+  Allow and Deny on a permission answer with one tap. The answer goes to the run with the SDK's
   `respondToPermission`: questions as `{ behavior: "allow", updatedInput: { answers } }` keyed by
   each question's full text (several choices joined with ", "), permissions with the pressed
   action's behavior and `selectedActionId`. Right before sending, the card reads the run again

@@ -1,6 +1,6 @@
 // In-flight run lock, kept by the daemon for all of the owner's apps. Copies of a block share one run
 // (see `sharedRunRecord` in shared/repeats.ts), but the run record reaches the other copies only
-// after the start and the settings save (about a second). Without "Confirm before starting", two
+// after the start and the settings save (about a second). Run starts at once, so two
 // copies pressed in that window would both start a run; the lock lets only the first one start.
 // Pure, so tests load it with `node --experimental-strip-types`.
 import type { BlockFingerprint } from "./block-key.ts";
